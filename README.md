@@ -1,5 +1,9 @@
 # offline-table-toolkit
 
+
+
+> 🌐 **Live Free Zero-Upload Web App (EN/ZH)**: https://wuxyjian-source.github.io/offline-table-toolkit/
+
 零第三方依赖、纯本机离线运行的办公表格自动化与现代前端工具矩阵（断网可用，数据零上传）。
 
 ## 工具清单（6 款核心效率工具）
