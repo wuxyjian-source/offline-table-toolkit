@@ -14,5 +14,12 @@
 ## 创作者主页与打包成品下载
 
 - **爱发电创作者主页（含完整一键启动打包版）**：https://afdian.com/a/geektools2027lab
+- **面包多自动发货店铺（微信/支付宝付款即自动解锁下载）**：https://mbd.pub/o/author-bW6VmWpqZQ==/work
+  1. [Excel/支付宝微信账单离线智能对账大师 Pro v1.0 (¥19.90)](https://mbd.pub/o/bread/YZaakpxubQ==)
+  2. [办公表格批量合并・按列拆表・手机身份证合规脱敏工具箱 v1.0 (¥14.90)](https://mbd.pub/o/bread/YZaakpxwbA==)
+  3. [StoryUI 互动叙事与多主题视觉小说前端引擎模板 v1.0 (¥29.90)](https://mbd.pub/o/bread/YZaakpxwbQ==)
+  4. [纯原生 HTML5+Canvas 企业级实时监控数据可视化大屏模板 v1.0 (¥19.90)](https://mbd.pub/o/bread/YZaakpxxZQ==)
+  5. [ApiBench & MockStudio 零依赖 HTTP 接口并发压测一体机 v1.0 (¥16.90)](https://mbd.pub/o/bread/YZaakpxxaA==)
+  6. [Chrome/Edge 插件 Manifest V3 源码：网页表格防乱码导出与脱敏助手 (¥14.90)](https://mbd.pub/o/bread/YZaakpxxag==)
 - **CSDN 资源库与技术专栏**：https://blog.csdn.net/wujian271506014
 - **稀土掘金技术专栏**：https://juejin.cn/user/3128537032428328
