@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OfflineDevKit — Free Private SQL DDL Converter &amp; CSV Bill Reconciler</title>
+  <meta name="description" content="100% client-side, zero-upload privacy tools for developers and accountants: SQL DDL to Markdown/TypeScript/Python/Java converter, CSV UTF-8-BOM fixer and bill reconciler." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #2a3a5c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 56px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; flex-direction: column; gap: 4px; }
+    .brand h1 { margin: 0; font-size: 22px; color: var(--accent); letter-spacing: -0.01em; }
+    .brand p { margin: 0; font-size: 13px; color: var(--muted); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.primary:hover { background: #0369a1; }
+    button.tab-active { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.1); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 820px) {
+      .grid2, .grid3 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      background: #090e1a;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+    pre {
+      margin: 0;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #cbd5e1;
+      max-height: 280px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--surface-2); color: var(--muted); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: rgba(52,211,153,0.16); color: var(--green); }
+    .b-warn { background: rgba(251,191,36,0.16); color: var(--amber); }
+    .b-err { background: rgba(248,113,113,0.16); color: var(--red); }
+    .store-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .store-card h3 { margin: 0; font-size: 14px; color: var(--text); }
+    .store-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .store-link {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .hidden { display: none; }
+    footer { margin-top: 28px; font-size: 12px; color: var(--muted); text-align: center; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1 id="hdrTitle">OfflineDevKit — Zero-Upload Browser Utilities</h1>
+      <p id="hdrSub">100% local in-browser execution. Zero cookies, zero tracking, zero server uploads.</p>
+    </div>
+    <div class="pill-row">
+      <button type="button" id="tabSql" class="tab-active" onclick="switchTab('sql')">SQL DDL Generator</button>
+      <button type="button" id="tabCsv" onclick="switchTab('csv')">CSV Reconciler</button>
+      <button type="button" id="langBtn" onclick="toggleLang()">中文 / EN</button>
+    </div>
+  </header>
+
+  <section id="panelSql" class="card">
+    <h2 id="sqlTitle" style="margin:0 0 8px;font-size:17px;">SQL DDL → Markdown Dictionary &amp; TypeScript / Python / Java Entities</h2>
+    <label for="sqlInput" id="sqlLabel">Paste MySQL or PostgreSQL CREATE TABLE statements:</label>
+    <textarea id="sqlInput">CREATE TABLE `orders` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'Order primary key',
+  `order_no` varchar(64) NOT NULL COMMENT 'Business order number',
+  `total_amount` decimal(12,2) NOT NULL DEFAULT 0.00 COMMENT 'Total amount',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '0 pending, 1 paid',
+  `created_at` datetime DEFAULT NULL COMMENT 'Created timestamp',
+  PRIMARY KEY (`id`)
+) COMMENT='Main orders table';</textarea>
+    <div class="pill-row" style="margin:12px 0;">
+      <button type="button" class="primary" id="btnGenSql" onclick="runSqlGen()">Generate Docs &amp; Entities</button>
+      <button type="button" id="btnCopyMd" onclick="copyText('outMd')">Copy Markdown</button>
+      <button type="button" id="btnCopyTs" onclick="copyText('outTs')">Copy TypeScript</button>
+      <button type="button" id="btnCopyPy" onclick="copyText('outPy')">Copy Python</button>
+    </div>
+    <div class="grid2">
+      <div><label>Markdown Data Dictionary</label><pre id="outMd"></pre></div>
+      <div><label>TypeScript Interfaces</label><pre id="outTs"></pre></div>
+    </div>
+    <div class="grid2" style="margin-top:14px;">
+      <div><label>Python Dataclasses</label><pre id="outPy"></pre></div>
+      <div><label>Java POJO Classes</label><pre id="outJava"></pre></div>
+    </div>
+  </section>
+
+  <section id="panelCsv" class="card hidden">
+    <h2 id="csvTitle" style="margin:0 0 8px;font-size:17px;">Private CSV / Bill Reconciler &amp; Excel UTF-8-BOM Fixer</h2>
+    <p id="csvSub" style="margin:0 0 12px;font-size:13px;color:var(--muted);">Paste two tables (order ID + amount, comma or tab separated). Automatically aggregates split orders and exports Excel-safe UTF-8-BOM CSV.</p>
+    <div class="grid2">
+      <div>
+        <label for="csvLeft" id="lblLeft">Table A (System Orders)</label>
+        <textarea id="csvLeft">order_id,amount
+ORD-001,"$1,280.00"
+ORD-002,599.50
+ORD-003,300.00
+ORD-003,150.00
+ORD-004,880.00</textarea>
+      </div>
+      <div>
+        <label for="csvRight" id="lblRight">Table B (Payment Statement)</label>
+        <textarea id="csvRight">order_id,amount
+ord-001,1280.00
+ORD-002,595.90
+ORD-003,450.00
+ORD-005,199.00</textarea>
+      </div>
+    </div>
+    <div class="pill-row" style="margin:12px 0;">
+      <button type="button" class="primary" id="btnRunCsv" onclick="runReconcile()">Reconcile Locally</button>
+      <button type="button" id="btnDlCsv" onclick="downloadBomCsv()">Export Excel UTF-8-BOM CSV</button>
+    </div>
+    <div id="csvSummary" style="font-size:13px;color:var(--green);"></div>
+    <div style="overflow-x:auto;"><table id="csvTable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2 id="proTitle" style="margin:0 0 10px;font-size:17px;">Full Offline Desktop &amp; Template Bundles</h2>
+    <p id="proSub" style="margin:0 0 14px;font-size:13px;color:var(--muted);">Ready-to-run desktop packages with one-click launchers, sample datasets, and full source code.</p>
+    <div class="grid3">
+      <div class="store-card">
+        <div>
+          <h3>ReconcileMaster Pro v1.0</h3>
+          <p>Python stdlib local Web UI for GB18030/UTF-8-BOM Chinese &amp; international bill reconciliation + printable audit report.</p>
+        </div>
+        <a class="store-link" href="https://mbd.pub/o/bread/YZaakpxubQ==" target="_blank" rel="noopener">Get Bundle (CNY ¥19.90) →</a>
+      </div>
+      <div class="store-card">
+        <div>
+          <h3>ApiBench &amp; MockStudio v1.0</h3>
+          <p>Zero-dependency HTTP load tester &amp; mock server with QPS and P50/P90/P95/P99 latency HTML reports.</p>
+        </div>
+        <a class="store-link" href="https://mbd.pub/o/bread/YZaakpxxaA==" target="_blank" rel="noopener">Get Bundle (CNY ¥16.90) →</a>
+      </div>
+      <div class="store-card">
+        <div>
+          <h3>WebTable CleanExporter MV3</h3>
+          <p>Minimal-permission Chrome/Edge Manifest V3 extension for UTF-8-BOM table exports &amp; PII masking.</p>
+        </div>
+        <a class="store-link" href="https://mbd.pub/o/bread/YZaakpxxag==" target="_blank" rel="noopener">Get Source (CNY ¥14.90) →</a>
+      </div>
+      <div class="store-card">
+        <div>
+          <h3>StoryUI Interactive Engine</h3>
+          <p>Single-file multi-theme interactive fiction UI with CSS Container Queries &amp; Undo/Redo snapshot stack.</p>
+        </div>
+        <a class="store-link" href="https://mbd.pub/o/bread/YZaakpxwbQ==" target="_blank" rel="noopener">Get Template (CNY ¥29.90) →</a>
+      </div>
+      <div class="store-card">
+        <div>
+          <h3>Enterprise Canvas BigScreen</h3>
+          <p>Zero-CDN 60FPS HTML5 Canvas real-time monitoring dashboard template for offline wallboards.</p>
+        </div>
+        <a class="store-link" href="https://mbd.pub/o/bread/YZaakpxxZQ==" target="_blank" rel="noopener">Get Template (CNY ¥19.90) →</a>
+      </div>
+      <div class="store-card">
+        <div>
+          <h3>SQLDocGen Desktop Suite</h3>
+          <p>Local Python Web UI converting DDL schemas into Markdown, printable HTML &amp; 3-language entity code.</p>
+        </div>
+        <a class="store-link" href="https://mbd.pub/o/bread/YZaakp9uZw==" target="_blank" rel="noopener">Get Bundle (CNY ¥16.90) →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://github.com/wuxyjian-source/offline-table-toolkit" target="_blank" rel="noopener">GitHub Repo</a> ·
+    <a href="https://mbd.pub/o/author-bW6VmWpqZQ==/work" target="_blank" rel="noopener">Storefront (CNY)</a> ·
+    <a href="https://afdian.com/a/geektools2027lab" target="_blank" rel="noopener">Afdian</a> ·
+    <a href="https://blog.csdn.net/wujian271506014" target="_blank" rel="noopener">CSDN Blog</a>
+  </footer>
+</div>
+
+<script>
+let lang = "en";
+let lastReconcileRows = [];
+
+const I18N = {
+  en: {
+    hdrTitle: "OfflineDevKit — Zero-Upload Browser Utilities",
+    hdrSub: "100% local in-browser execution. Zero cookies, zero tracking, zero server uploads.",
+    tabSql: "SQL DDL Generator",
+    tabCsv: "CSV Reconciler",
+    sqlTitle: "SQL DDL → Markdown Dictionary & TypeScript / Python / Java Entities",
+    sqlLabel: "Paste MySQL or PostgreSQL CREATE TABLE statements:",
+    btnGenSql: "Generate Docs & Entities",
+    csvTitle: "Private CSV / Bill Reconciler & Excel UTF-8-BOM Fixer",
+    csvSub: "Paste two tables (order ID + amount, comma or tab separated). Automatically aggregates split orders and exports Excel-safe UTF-8-BOM CSV.",
+    lblLeft: "Table A (System Orders)",
+    lblRight: "Table B (Payment Statement)",
+    btnRunCsv: "Reconcile Locally",
+    btnDlCsv: "Export Excel UTF-8-BOM CSV",
+    proTitle: "Full Offline Desktop & Template Bundles",
+    proSub: "Ready-to-run desktop packages with one-click launchers, sample datasets, and full source code."
+  },
+  zh: {
+    hdrTitle: "OfflineDevKit — 纯本地零上传开发者与办公工具站",
+    hdrSub: "100% 浏览器内存本地运行 · 断网可用 · 绝不上传任何业务或财务隐私数据。",
+    tabSql: "SQL DDL 字典/实体生成",
+    tabCsv: "私密 CSV 对账与防乱码",
+    sqlTitle: "SQL 建表语句 → Markdown 数据字典与 TS / Python / Java 实体类",
+    sqlLabel: "粘贴 MySQL 或 PostgreSQL 的 CREATE TABLE 语句：",
+    btnGenSql: "一键生成字典与三语言实体",
+    csvTitle: "私密账单 CSV 对账器 & Excel UTF-8-BOM 防乱码导出",
+    csvSub: "粘贴两张表（订单号 + 金额，支持逗号或 Tab 分隔），自动合并拆单并导出 Excel 直开不乱码表格。",
+    lblLeft: "表 A（系统订单表）",
+    lblRight: "表 B（微信/支付宝/银行流水）",
+    btnRunCsv: "本地立即对账",
+    btnDlCsv: "导出 Excel 防乱码 CSV",
+    proTitle: "完整离线桌面软件与商用源码包",
+    proSub: "附 Windows/Mac 一键启动脚本、测试样本与零基础 FAQ，拍下即自动解锁下载。"
+  }
+};
+
+function toggleLang() {
+  lang = lang === "en" ? "zh" : "en";
+  const t = I18N[lang];
+  Object.keys(t).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t[id];
+  });
+}
+
+function switchTab(name) {
+  const isSql = name === "sql";
+  document.getElementById("panelSql").classList.toggle("hidden", !isSql);
+  document.getElementById("panelCsv").classList.toggle("hidden", isSql);
+  document.getElementById("tabSql").classList.toggle("tab-active", isSql);
+  document.getElementById("tabCsv").classList.toggle("tab-active", !isSql);
+}
+
+function toPascal(s) {
+  return s.split(/[_\-\s]+/).filter(Boolean).map(p => p[0].toUpperCase() + p.slice(1)).join("") || "Entity";
+}
+function toCamel(s) {
+  const p = toPascal(s);
+  return p[0].toLowerCase() + p.slice(1);
+}
+
+function parseDdl(sql) {
+  const cleaned = sql.replace(/\/\*[\s\S]*?\*\//g, "");
+  const headerRe = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:[`"\[]?\w+[`"\]]?\.)?[`"\[]?(\w+)[`"\]]?\s*\(/gi;
+  const tables = [];
+  let m;
+  while ((m = headerRe.exec(cleaned)) !== null) {
+    const name = m[1];
+    let i = m.index + m[0].length, depth = 1, inSq = false;
+    while (i < cleaned.length && depth > 0) {
+      const ch = cleaned[i];
+      if (ch === "'" && cleaned[i - 1] !== "\\") inSq = !inSq;
+      else if (!inSq) {
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+      }
+      i++;
+    }
+    const body = cleaned.slice(m.index + m[0].length, i - 1);
+    const semi = cleaned.indexOf(";", i);
+    const tail = semi !== -1 ? cleaned.slice(i, semi) : cleaned.slice(i);
+    const tcM = tail.match(/COMMENT\s*=?\s*'([^']*)'/i);
+    const lines = [];
+    let buf = "", d = 0;
+    for (const ch of body) {
+      if (ch === "(") d++;
+      else if (ch === ")") d = Math.max(0, d - 1);
+      else if (ch === "," && d === 0) { lines.push(buf.trim()); buf = ""; continue; }
+      buf += ch;
+    }
+    if (buf.trim()) lines.push(buf.trim());
+    const pkSet = new Set();
+    const pkRe = /PRIMARY\s+KEY\s*\(([^)]+)\)/gi;
+    let pm;
+    while ((pm = pkRe.exec(body)) !== null) {
+      pm[1].split(",").forEach(x => pkSet.add(x.trim().replace(/[`"\[\]]/g, "").toLowerCase()));
+    }
+    const cols = [];
+    for (const raw of lines) {
+      const ln = raw.replace(/--.*$/, "").trim();
+      if (!ln || /^(PRIMARY\s+KEY|UNIQUE|KEY|INDEX|CONSTRAINT|FOREIGN\s+KEY|FULLTEXT)\b/i.test(ln)) continue;
+      const cm = ln.match(/^[`"\[]?(\w+)[`"\]]?\s+([A-Za-z0-9_]+(?:\s*\([^)]*\))?)([\s\S]*)$/);
+      if (!cm) continue;
+      const cname = cm[1], ctype = cm[2].replace(/\s+/g, ""), rest = cm[3] || "";
+      const base = ctype.split("(")[0].toLowerCase();
+      const notNull = /\bNOT\s+NULL\b/i.test(rest);
+      const isPk = pkSet.has(cname.toLowerCase()) || /\bPRIMARY\s+KEY\b/i.test(rest);
+      const defM = rest.match(/\bDEFAULT\s+('[^']*'|[^\s,]+)/i);
+      const cmtM = rest.match(/\bCOMMENT\s+'([^']*)'/i);
+      cols.push({ name: cname, type: ctype, base, notNull, pk: isPk, def: defM ? defM[1] : "-", comment: cmtM ? cmtM[1] : "" });
+    }
+    tables.push({ name, comment: tcM ? tcM[1] : "", cols });
+    if (semi !== -1) headerRe.lastIndex = semi + 1;
+  }
+  return tables;
+}
+
+const PY_T = { int:"int", bigint:"int", tinyint:"int", smallint:"int", decimal:"Decimal", numeric:"Decimal", float:"float", double:"float", bool:"bool", boolean:"bool", datetime:"datetime", timestamp:"datetime", date:"date" };
+const TS_T = { int:"number", bigint:"number", tinyint:"number", smallint:"number", decimal:"number", numeric:"number", float:"number", double:"number", bool:"boolean", boolean:"boolean" };
+const JV_T = { int:"Integer", bigint:"Long", tinyint:"Integer", decimal:"BigDecimal", numeric:"BigDecimal", float:"Float", double:"Double", bool:"Boolean", boolean:"Boolean", datetime:"LocalDateTime", timestamp:"LocalDateTime", date:"LocalDate" };
+
+function runSqlGen() {
+  const tables = parseDdl(document.getElementById("sqlInput").value);
+  let md = "", ts = "", py = "from dataclasses import dataclass\nfrom datetime import date, datetime\nfrom decimal import Decimal\nfrom typing import Optional\n\n", jv = "";
+  for (const t of tables) {
+    const cls = toPascal(t.name);
+    md += `## \`${t.name}\`${t.comment ? " — " + t.comment : ""}\n| Field | Type | PK | Null | Default | Comment |\n| :--- | :--- | :-: | :-: | :--- | :--- |\n`;
+    ts += `export interface ${cls} {\n`;
+    py += `@dataclass\nclass ${cls}:\n`;
+    jv += `public class ${cls} {\n`;
+    for (const c of t.cols) {
+      md += `| \`${c.name}\` | \`${c.type}\` | ${c.pk ? "✓" : ""} | ${c.notNull ? "NO" : "YES"} | \`${c.def}\` | ${c.comment || "-"} |\n`;
+      const opt = c.notNull ? "" : "?";
+      ts += `  ${toCamel(c.name)}${opt}: ${TS_T[c.base] || "string"};${c.comment ? " // " + c.comment : ""}\n`;
+      py += `    ${c.name}: ${c.notNull ? (PY_T[c.base] || "str") : `Optional[${PY_T[c.base] || "str"}] = None`}${c.comment ? "  # " + c.comment : ""}\n`;
+      jv += `    private ${JV_T[c.base] || "String"} ${toCamel(c.name)};${c.comment ? " // " + c.comment : ""}\n`;
+    }
+    md += "\n"; ts += "}\n\n"; py += "\n"; jv += "}\n\n";
+  }
+  document.getElementById("outMd").textContent = md || "No CREATE TABLE statements found.";
+  document.getElementById("outTs").textContent = ts;
+  document.getElementById("outPy").textContent = py;
+  document.getElementById("outJava").textContent = jv;
+}
+
+function copyText(id) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard?.writeText(txt).catch(() => {});
+}
+
+function parseRows(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return new Map();
+  const map = new Map();
+  for (let i = 1; i < lines.length; i++) {
+    const parts = lines[i].match(/(".*?"|[^,\t;]+)(?=\s*[,;\t]|\s*$)/g) || [];
+    if (parts.length < 2) continue;
+    const key = parts[0].replace(/^"|"$/g, "").replace(/\s+/g, "").toUpperCase();
+    const amtStr = parts[1].replace(/^"|"$/g, "").replace(/[¥￥$,，\s元]/g, "");
+    const cents = Math.round((Number(amtStr) || 0) * 100);
+    map.set(key, (map.get(key) || 0) + cents);
+  }
+  return map;
+}
+
+function runReconcile() {
+  const a = parseRows(document.getElementById("csvLeft").value);
+  const b = parseRows(document.getElementById("csvRight").value);
+  const keys = Array.from(new Set([...a.keys(), ...b.keys()])).sort();
+  lastReconcileRows = [];
+  let matched = 0, anomalies = 0;
+  const tbl = document.getElementById("csvTable");
+  tbl.replaceChildren();
+  const thead = document.createElement("thead");
+  thead.innerHTML = "<tr><th>Order ID</th><th>Status</th><th>Table A</th><th>Table B</th><th>Diff (B-A)</th></tr>";
+  tbl.appendChild(thead);
+  const tbody = document.createElement("tbody");
+
+  for (const k of keys) {
+    const va = a.has(k) ? a.get(k) : null;
+    const vb = b.has(k) ? b.get(k) : null;
+    const numA = (va ?? 0) / 100, numB = (vb ?? 0) / 100, diff = ((vb ?? 0) - (va ?? 0)) / 100;
+    let status = "MATCH", cls = "b-ok";
+    if (va !== null && vb !== null) {
+      if (Math.abs(vb - va) > 0) { status = "MISMATCH"; cls = "b-warn"; anomalies++; } else matched++;
+    } else if (va !== null) { status = "MISSING_IN_B"; cls = "b-err"; anomalies++; }
+    else { status = "MISSING_IN_A"; cls = "b-warn"; anomalies++; }
+    lastReconcileRows.push([k, status, numA.toFixed(2), numB.toFixed(2), (diff >= 0 ? "+" : "") + diff.toFixed(2)]);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><code>${k}</code></td><td><span class="badge ${cls}">${status}</span></td><td>${numA.toFixed(2)}</td><td>${numB.toFixed(2)}</td><td>${(diff >= 0 ? "+" : "") + diff.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  }
+  tbl.appendChild(tbody);
+  document.getElementById("csvSummary").textContent = `Total unique IDs: ${keys.length} | Matched: ${matched} | Anomalies: ${anomalies}`;
+}
+
+function downloadBomCsv() {
+  if (!lastReconcileRows.length) runReconcile();
+  const header = "order_id,status,table_a,table_b,diff\r\n";
+  const body = lastReconcileRows.map(r => r.join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "reconcile_result_utf8bom.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+runSqlGen();
+runReconcile();
+</script>
+</body>
+</html>
